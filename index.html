@@ -12,10 +12,10 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#f4f6ef; --surface:#fffefa; --text:#1f2c23; --dim:#3d4f42; --border:#dde3d2;
+  --bg:#ffffff; --surface:#fffefa; --text:#1f2c23; --dim:#3d4f42; --border:#dde3d2;
   --accent:#56755f; --on-accent:#fff; --gold:#6b4c10; --gold-bright:#c9a45c;
   --emerald-deep:#2c3e32; --sage:#b9cdb4; --ivory:#fdfcf7; --champagne:#f1e6d2;
-  --grad-white:#fff; --grad-mist:#eef3ea; --grad-sage:#d7e2d3; --grad-sage-deep:#b9cdb4;
+  --grad-white:#fff; --grad-mist:#ffffff; --grad-sage:#fdfcf7; --grad-sage-deep:#f7f2e7;
   --grad-champagne:#f3ead9; --grad-gold:#e6d6ae;
   --serif:"Cormorant Garamond",Georgia,serif; --sans:"Jost",system-ui,sans-serif;
 }
@@ -93,7 +93,7 @@ header{position:sticky;top:0;z-index:30;box-shadow:0 1px 0 var(--gold-bright);ba
 .hero{position:relative;overflow:hidden;background:var(--grad-mist)}
 .hero img{height:54svh;min-height:380px;width:100%;object-fit:cover;object-position:center}
 @media(min-width:768px){.hero img{height:76vh}}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.35),transparent 50%,rgba(238,243,234,.45))}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.35),transparent 50%,rgba(255,255,255,.45))}
 .hero .frame-in{position:absolute;inset:12px;border:1px solid rgba(201,164,92,.5);pointer-events:none}
 @media(min-width:768px){.hero .frame-in{inset:20px}}
 .intro-sec{border-top:1px solid rgba(201,164,92,.6);padding:40px 24px;text-align:center}
@@ -128,8 +128,8 @@ h1 em{color:var(--gold)}
 #catalogo.fem{padding-bottom:56px;border-top:1px solid rgba(201,164,92,.55);border-bottom:1px solid rgba(201,164,92,.55);
   background-image:
     radial-gradient(90% 420px at 88% 0%,rgba(230,214,174,.35),transparent 65%),
-    radial-gradient(80% 520px at -10% 55%,rgba(70,95,74,.28),transparent 65%),
-    linear-gradient(165deg,#c2d0b4 0%,#a7bb9c 38%,#8ca37f 72%,#a99c7c 115%)}
+    radial-gradient(80% 520px at -10% 55%,rgba(230,214,174,.22),transparent 65%),
+    linear-gradient(165deg,#ffffff 0%,#fdfcf7 45%,#f7f2e7 100%)}
 #catalogo.fem .kicker,#catalogo.fem .card .code,#catalogo.fem .card .brand,#catalogo.fem .card .desc-link{color:#503a0b}
 #catalogo.fem .card .ph{box-shadow:0 18px 38px rgba(38,54,42,.38)}
 .cat-head{text-align:center}
