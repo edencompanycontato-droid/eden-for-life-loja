@@ -710,8 +710,8 @@ function freteHtml(){
   }
   var retOn=frete.escolhida && frete.escolhida.id==="retirada";
   h+='<label class="frete-opt'+(retOn?" on":"")+'"><input type="radio" name="frete-opt" data-retirada="1"'+(retOn?" checked":"")+'>'+
-    '<span class="fn">Retirada ou Uber Flash em Jaboatão dos Guararapes<br><small>Combinamos pelo WhatsApp de suporte · Uber Flash por conta da cliente</small></span>'+
-    '<span class="fp">Grátis</span></label>';
+    '<span class="fn">Retirada ou Uber Flash em Jaboatão dos Guararapes<br><small>Retirada a combinar pelo WhatsApp de suporte · no Uber Flash, a cliente chama e paga a corrida</small></span>'+
+    '<span class="fp">A combinar</span></label>';
   return h+'</div>';
 }
 var freteSeq=0;
@@ -803,7 +803,7 @@ function renderDrawer(){
     body='<ul class="lines">'+items+'</ul>'+
       '<div class="drawer-ft">'+freteHtml()+
         '<p class="pay-row" style="margin-top:14px"><span>Produtos</span><span>'+brl(sub)+'</span></p>'+
-        '<p class="pay-row"><span>'+(frete.escolhida&&frete.escolhida.id==="retirada"?"Retirada / Uber Flash":"Frete")+'</span><span>'+(frete.escolhida?(frete.escolhida.id==="retirada"?"Grátis":brl(fr)):"calcular pelo CEP")+'</span></p>'+
+        '<p class="pay-row"><span>'+(frete.escolhida&&frete.escolhida.id==="retirada"?"Retirada / Uber Flash":"Frete")+'</span><span>'+(frete.escolhida?(frete.escolhida.id==="retirada"?"A combinar":brl(fr)):"calcular pelo CEP")+'</span></p>'+
         '<p class="sub-row"><span class="lbl">Total</span><span class="val pop">'+brl(tot)+'</span></p>'+
         '<p class="pay-row"><span>No Pix</span><span class="gold">'+brl(tot)+'</span></p>'+
         '<p class="pay-row"><span>No cartão</span><span>2x de '+brl(Math.ceil(tot/2))+' sem juros</span></p>'+
