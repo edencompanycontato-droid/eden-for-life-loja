@@ -587,13 +587,6 @@ function addToCart(p,qty,sourceEl){
   lastAddedTimer=setTimeout(function(){ lastAdded=null; renderCartBar(); },4000);
   flyToBag(p,sourceEl);
   renderGrid(); renderBag(); renderCartBar();
-(function(){ var pg=new URLSearchParams(location.search).get("pagamento"); if(!pg) return;
-  history.replaceState(null,"",location.pathname);
-  if(pg==="sucesso"){ cart={}; sent={titulo:"Pagamento aprovado! 💚",mensagem:"Recebemos seu pedido na Éden For Life. Vamos preparar seu perfume com todo o cuidado. Se precisar de qualquer coisa, toque no botão verde de suporte."}; }
-  else if(pg==="pendente"){ sent={titulo:"Pagamento em análise",mensagem:"O Mercado Pago está confirmando seu pagamento. Assim que aprovar, preparamos seu pedido. Qualquer dúvida, fale com o suporte no botão verde."}; }
-  else { sent={titulo:"Pagamento não concluído",mensagem:"Não se preocupe: nada foi cobrado. Sua sacola continua guardada para você tentar de novo quando quiser."}; }
-  drawerOpen=true; renderGrid(); renderBag(); renderCartBar(); renderDrawer(); lockScroll();
-})();
   if (drawerOpen) renderDrawer();
 }
 function setQty(code,qty){
@@ -948,6 +941,13 @@ document.addEventListener("keydown",function(e){
 renderGrid();
 renderBag();
 renderCartBar();
+(function(){ var pg=new URLSearchParams(location.search).get("pagamento"); if(!pg) return;
+  history.replaceState(null,"",location.pathname);
+  if(pg==="sucesso"){ cart={}; sent={titulo:"Pagamento aprovado! 💚",mensagem:"Recebemos seu pedido na Éden For Life. Vamos preparar seu perfume com todo o cuidado. Se precisar de qualquer coisa, toque no botão verde de suporte."}; }
+  else if(pg==="pendente"){ sent={titulo:"Pagamento em análise",mensagem:"O Mercado Pago está confirmando seu pagamento. Assim que aprovar, preparamos seu pedido. Qualquer dúvida, fale com o suporte no botão verde."}; }
+  else { sent={titulo:"Pagamento não concluído",mensagem:"Não se preocupe: nada foi cobrado. Sua sacola continua guardada para você tentar de novo quando quiser."}; }
+  drawerOpen=true; renderGrid(); renderBag(); renderCartBar(); renderDrawer(); lockScroll();
+})();
 </script>
 </body>
 </html>
