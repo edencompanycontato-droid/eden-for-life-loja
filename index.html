@@ -45,7 +45,7 @@ img{display:block;max-width:100%}
 svg.ic{flex-shrink:0}
 #intro{position:fixed;inset:0;z-index:70;width:100%;height:100%;overflow:hidden;text-align:center;transition:opacity .5s ease;padding:0}
 #intro.leaving{opacity:0;pointer-events:none}
-#intro .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:kenburns 3.4s ease-out forwards}
+#intro .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:kenburns 3.4s ease-out forwards}#intro .half{position:absolute;top:0;height:100%;width:50%;object-fit:cover;animation:kenburns 3.4s ease-out forwards}#intro .half.l{left:0;object-position:center}#intro .half.r{right:0;object-position:center}#intro .divider{position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(to bottom,transparent,rgba(212,175,55,.85),transparent)}
 #intro .veil1{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 46%,rgba(20,34,25,.42),rgba(16,28,20,.78) 78%)}
 #intro .veil2{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(16,28,20,.55),transparent 45%,rgba(16,28,20,.72))}
 #intro .mist{position:absolute;border-radius:999px;filter:blur(28px);animation:mistdrift 2.9s ease-out forwards;pointer-events:none}
@@ -434,6 +434,14 @@ function subtotal(){ return cartLines().reduce(function(s,l){return s+PRICE*l.qt
 (function intro(){
   var el = document.getElementById("intro");
   if (reduced){ el.remove(); return; }
+  var bg = el.querySelector(".bg");
+  var slides = document.querySelectorAll(".hero .slide img");
+  if (bg && slides.length >= 2){
+    var hl=document.createElement("img"); hl.className="half l"; hl.src=slides[0].src; hl.alt="";
+    var hr=document.createElement("img"); hr.className="half r"; hr.src=slides[1].src; hr.alt="";
+    var dv=document.createElement("span"); dv.className="divider"; dv.setAttribute("aria-hidden","true");
+    bg.replaceWith(hl,hr,dv);
+  }
   var name = document.getElementById("intro-name");
   "ÉDEN".split("").forEach(function(ch,i){
     var s=document.createElement("span"); s.className="letter"; s.textContent=ch;
