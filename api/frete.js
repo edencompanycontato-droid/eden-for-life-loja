@@ -29,6 +29,8 @@ module.exports = async (req, res) => {
   if (!Number.isFinite(quantidade) || quantidade < 1) quantidade = 1;
   if (quantidade > 50) quantidade = 50;
 
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
   try {
     const resp = await fetch("https://api.superfrete.com/api/v0/calculator", {
       method: "POST",
@@ -38,6 +40,7 @@ module.exports = async (req, res) => {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
+      signal: ctrl.signal,
       body: JSON.stringify({
         from: { postal_code: CEP_ORIGEM },
         to: { postal_code: cepDestino },
@@ -72,6 +75,11 @@ module.exports = async (req, res) => {
     }
     return res.status(200).json({ cepDestino, quantidade, opcoes });
   } catch (e) {
+    if (e && e.name === "AbortError") {
+      return res.status(504).json({ erro: "O cálculo do frete demorou demais. Tente novamente em instantes ou escolha a retirada." });
+    }
     return res.status(502).json({ erro: "Não foi possível calcular o frete agora. Você pode finalizar e combinamos a entrega pelo WhatsApp." });
+  } finally {
+    clearTimeout(timer);
   }
 };

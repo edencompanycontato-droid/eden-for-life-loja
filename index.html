@@ -117,13 +117,13 @@ h1 em{color:var(--gold)}
 .pay-line .ln.l{background:linear-gradient(90deg,transparent,var(--gold))}
 .pay-line .ln.r{background:linear-gradient(270deg,transparent,var(--gold))}
 .benefits{border-top:1px solid rgba(201,164,92,.4);border-bottom:1px solid rgba(201,164,92,.4)}
-.benefits-in{max-width:1152px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;font-size:12px}
+.benefits-in{max-width:1152px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:14px 20px;font-size:11.5px}
 @media(min-width:640px){.benefits-in{font-size:13px}}
 @media(min-width:768px){.benefits-in{grid-template-columns:repeat(4,1fr)}}
 .benefits p{display:flex;align-items:center;gap:10px}
 .benefits svg{color:var(--gold)}
 .wrap{max-width:1152px;margin:0 auto;padding:0 16px}
-#catalogo{scroll-margin-top:128px;padding:56px 0 16px}
+#catalogo{scroll-margin-top:128px;padding:28px 0 16px}
 /* Feminino: fundo um pouco mais escuro para as imagens champanhe dos produtos destacarem */
 #catalogo.fem{padding-bottom:56px;border-top:1px solid rgba(201,164,92,.55);border-bottom:1px solid rgba(201,164,92,.55);
   background-image:
@@ -198,7 +198,7 @@ footer .fine{margin:24px auto 0;max-width:512px;font-size:12px;line-height:1.65;
 .drawer-hd h2 svg{color:var(--gold)}
 .drawer-hd .n{font-family:var(--sans);font-size:14px;color:var(--dim)}
 .x-btn{border:1px solid rgba(107,76,16,.6);background:rgba(255,255,255,.6);padding:8px;display:flex}
-.lines{flex:1;overflow-y:auto;padding:0 20px;list-style:none}
+.lines{flex:1;min-height:0;overflow-y:auto;padding:0 20px;list-style:none}
 .lines li{display:flex;align-items:center;gap:14px;padding:16px 0;animation:rise .4s cubic-bezier(.22,1,.36,1)}
 .lines li+li{border-top:1px solid rgba(201,164,92,.35)}
 .lines .th{height:72px;width:62px;flex-shrink:0;border:1px solid rgba(201,164,92,.6);object-fit:cover}
@@ -212,7 +212,7 @@ footer .fine{margin:24px auto 0;max-width:512px;font-size:12px;line-height:1.65;
 .stepper .q{min-width:28px;text-align:center;font-size:14px;font-weight:600}
 .remove{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;color:var(--dim);text-decoration:underline;text-underline-offset:2px;padding:8px 2px}
 .lines .amt{flex-shrink:0;font-family:var(--serif);font-size:18px;font-weight:600}
-.drawer-ft{border-top:1px solid rgba(201,164,92,.5);background:rgba(255,254,250,.8);padding:16px 20px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));backdrop-filter:blur(8px)}
+.drawer-ft{flex-shrink:0;overflow-y:auto;max-height:74dvh;overscroll-behavior:contain;border-top:1px solid rgba(201,164,92,.5);background:rgba(255,254,250,.8);padding:16px 20px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));backdrop-filter:blur(8px)}
 .sub-row{display:flex;align-items:baseline;justify-content:space-between}
 .sub-row .lbl{font-size:14px;text-transform:uppercase;letter-spacing:.18em;color:var(--dim)}
 .sub-row .val{font-family:var(--serif);font-size:30px;font-weight:600}
@@ -244,6 +244,11 @@ body.has-cartbar .wa-float{bottom:calc(98px + max(env(safe-area-inset-bottom,0px
 .frete-opt input{width:18px;height:18px;accent-color:#6b4c10;flex-shrink:0}
 .frete-opt .fn{flex:1;font-size:14px;color:var(--text)}
 .frete-opt .fp{font-family:var(--serif);font-size:17px;font-weight:600;white-space:nowrap}
+.drawer.noanim,.drawer.noanim .lines li,.drawer.noanim .pop,.scrim.noanim{animation:none}
+footer .footer-intro{margin:36px auto 0;max-width:640px;border-top:1px solid rgba(201,164,92,.4);padding-top:32px}
+footer .footer-intro h1{font-size:30px}
+@media(min-width:768px){footer .footer-intro h1{font-size:40px}}
+footer .footer-intro .lead{margin-left:auto;margin-right:auto}
 .empty-bag{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center}
 .empty-bag>svg{color:var(--gold)}
 .empty-bag .t{margin-top:16px;font-family:var(--serif);font-size:24px}
@@ -343,18 +348,6 @@ body.has-cartbar .wa-float{bottom:calc(98px + max(env(safe-area-inset-bottom,0px
     <div class="shade" aria-hidden="true"></div>
     <div class="frame-in" aria-hidden="true"></div>
   </section>
-  <section class="intro-sec soft-bg">
-    <p class="kicker">Perfumaria de luxo · Linha Fine Luci Luci</p>
-    <h1>A arte da perfumaria de luxo, <em>ao seu alcance</em></h1>
-    <div class="h-rule" aria-hidden="true"></div>
-    <p class="lead">Fragrâncias de 50 ml inspiradas nas referências olfativas mais desejadas do mundo, com descrição e notas de cada perfume. Onde princípios geram excelência.</p>
-    <div class="cat-btns">
-      <button type="button" class="cat-btn btn on" data-cat-btn="feminino" aria-pressed="true">Coleção Feminina</button>
-      <button type="button" class="cat-btn off" data-cat-btn="masculino" aria-pressed="false">Coleção Masculina</button>
-    </div>
-    <p class="price-line">R$&nbsp;120,00 no Pix · 2x de R$&nbsp;60,00 sem juros no cartão</p>
-    <p class="pay-line"><span class="ln l" aria-hidden="true"></span>Aceitamos cartão e Pix · em até 2x sem juros<span class="ln r" aria-hidden="true"></span></p>
-  </section>
   <section class="benefits soft-bg">
     <div class="benefits-in" id="benefits"></div>
   </section>
@@ -380,6 +373,14 @@ body.has-cartbar .wa-float{bottom:calc(98px + max(env(safe-area-inset-bottom,0px
     <p class="motto">Onde princípios geram excelência</p>
     <p class="handle">Perfumaria de luxo · @edenforlifee</p>
     <p class="pay">Aceitamos cartão e Pix · em até 2x sem juros</p>
+    <div class="footer-intro">
+      <p class="kicker">Perfumaria de luxo · Linha Fine Luci Luci</p>
+      <h1>A arte da perfumaria de luxo, <em>ao seu alcance</em></h1>
+      <div class="h-rule" aria-hidden="true"></div>
+      <p class="lead">Fragrâncias de 50 ml inspiradas nas referências olfativas mais desejadas do mundo, com descrição e notas de cada perfume. Onde princípios geram excelência.</p>
+      <p class="price-line">R$&nbsp;120,00 no Pix · 2x de R$&nbsp;60,00 sem juros no cartão</p>
+      <p class="pay-line"><span class="ln l" aria-hidden="true"></span>Aceitamos cartão e Pix · em até 2x sem juros<span class="ln r" aria-hidden="true"></span></p>
+    </div>
     <p class="fine">Os perfumes Linha Fine são inspirados nas referências olfativas indicadas em cada produto; não são os perfumes de grife. Frasco de 50 ml.</p>
   </footer>
 </main>
@@ -689,32 +690,52 @@ function freteHtml(){
     '<span class="fp">Grátis</span></label>';
   return h+'</div>';
 }
+var freteSeq=0;
 function calcularFrete(){
+  if (frete.carregando) return;
   var input=document.getElementById("frete-cep");
   var cep=(input?input.value:frete.cep).replace(/\D/g,"");
   frete.cep=cep;
   if (cep.length!==8){ frete.erro="Informe um CEP válido, com 8 dígitos."; frete.opcoes=null; frete.escolhida=null; renderDrawer(); return; }
+  if (input) input.blur();
+  var seq=++freteSeq;
   frete.carregando=true; frete.erro=""; renderDrawer();
-  fetch("/api/frete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cepDestino:cep,quantidade:cartCount()})})
-    .then(function(r){ return r.json().catch(function(){ return {}; }); })
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ ctrl.abort(); },15000):null;
+  fetch("/api/frete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cepDestino:cep,quantidade:cartCount()}),signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ return r.json().catch(function(){ return null; }); })
     .then(function(d){
-      frete.carregando=false;
-      if (d && d.opcoes && d.opcoes.length){
+      if (seq!==freteSeq) return;
+      if (d && Array.isArray(d.opcoes) && d.opcoes.length){
         frete.opcoes=d.opcoes; frete.escolhida=d.opcoes[0]; frete.quantidade=cartCount(); frete.erro="";
       } else {
         frete.opcoes=null; frete.escolhida=null;
-        frete.erro=(d && d.erro) || "Não foi possível calcular o frete agora. Confira o CEP e tente novamente em instantes.";
+        frete.erro=(d && d.erro) || "Não foi possível calcular o frete agora. Confira o CEP e tente novamente, ou escolha a retirada abaixo.";
       }
-      renderDrawer();
     })
-    .catch(function(){
-      frete.carregando=false; frete.opcoes=null; frete.escolhida=null;
-      frete.erro="Não foi possível calcular o frete agora. Confira o CEP e tente novamente em instantes.";
-      renderDrawer();
+    .catch(function(e){
+      if (seq!==freteSeq) return;
+      frete.opcoes=null; frete.escolhida=null;
+      frete.erro=(e && e.name==="AbortError")
+        ? "O cálculo demorou demais e foi cancelado. Tente de novo ou escolha a retirada abaixo."
+        : "Não foi possível calcular o frete agora. Confira sua internet e tente novamente, ou escolha a retirada abaixo.";
+    })
+    .then(function(){
+      if (timer) clearTimeout(timer);
+      if (seq!==freteSeq) return;
+      frete.carregando=false;
+      if (drawerOpen) renderDrawer();
+      var box=document.querySelector(".frete-box");
+      if (box && box.scrollIntoView) box.scrollIntoView({block:"nearest"});
     });
 }
 function renderDrawer(){
   var w=document.getElementById("drawer-wrap");
+  var jaAberta=!w.hidden && w.innerHTML!=="";
+  var prevLines=w.querySelector(".lines");
+  var prevFt=w.querySelector(".drawer-ft");
+  var scrollLines=prevLines?prevLines.scrollTop:0;
+  var scrollFt=prevFt?prevFt.scrollTop:0;
   var lines=cartLines();
   var n=cartCount();
   var body;
@@ -770,14 +791,18 @@ function renderDrawer(){
       '</div>';
   }
   w.innerHTML=
-    '<button type="button" class="scrim" id="drawer-scrim" aria-label="Fechar sacola"></button>'+
-    '<aside class="drawer soft-bg" role="dialog" aria-modal="true" aria-label="Sua sacola">'+
+    '<button type="button" class="scrim'+(jaAberta?" noanim":"")+'" id="drawer-scrim" aria-label="Fechar sacola"></button>'+
+    '<aside class="drawer soft-bg'+(jaAberta?" noanim":"")+'" role="dialog" aria-modal="true" aria-label="Sua sacola">'+
       '<div class="drawer-hd"><h2>'+ICONS.bagMd+'Sua sacola'+
         (n>0?'<span class="n">· '+n+' '+(n===1?"perfume":"perfumes")+'</span>':'')+
       '</h2>'+
       '<button type="button" class="x-btn" id="drawer-x" aria-label="Fechar sacola">'+ICONS.x+'</button></div>'+
       body+'</aside>';
   w.hidden=false;
+  var newLines=w.querySelector(".lines");
+  if (newLines && scrollLines) newLines.scrollTop=scrollLines;
+  var newFt=w.querySelector(".drawer-ft");
+  if (newFt && scrollFt) newFt.scrollTop=scrollFt;
   document.getElementById("drawer-scrim").addEventListener("click",closeDrawer);
   document.getElementById("drawer-x").addEventListener("click",closeDrawer);
   var cont=document.getElementById("cont-shopping");
