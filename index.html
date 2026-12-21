@@ -222,6 +222,19 @@ footer .fine{margin:24px auto 0;max-width:512px;font-size:12px;line-height:1.65;
 .wa-btn{margin-top:16px;display:flex;width:100%;align-items:center;justify-content:center;gap:10px;padding:16px 24px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.24em;text-decoration:none;color:var(--text)}
 .cont-btn{margin-top:8px;width:100%;padding:10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.22em;color:var(--gold)}
 .ft-pay{padding-bottom:8px;text-align:center;font-family:var(--serif);font-size:16px;font-style:italic;color:var(--gold)}
+
+.frete-box{margin-top:14px;border:1px solid rgba(201,164,92,.55);background:#fff;padding:14px}
+.frete-box .fh{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2em;color:var(--gold)}
+.frete-row{display:flex;gap:8px;margin-top:10px}
+.frete-row input{flex:1;min-width:0;border:1px solid rgba(201,164,92,.7);background:#fffdf8;padding:12px;font-size:16px;color:var(--text);border-radius:0}
+.frete-row button{flex-shrink:0;padding:12px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.16em}
+.frete-row button:disabled{opacity:.55}
+.frete-msg{margin-top:10px;font-size:13px;line-height:1.55;color:var(--dim)}
+.frete-opt{display:flex;align-items:center;gap:10px;margin-top:10px;border:1px solid rgba(201,164,92,.45);padding:11px 12px;cursor:pointer;background:#fffdf8}
+.frete-opt.on{border-color:var(--gold);background:#fff8ea}
+.frete-opt input{width:18px;height:18px;accent-color:#6b4c10;flex-shrink:0}
+.frete-opt .fn{flex:1;font-size:14px;color:var(--text)}
+.frete-opt .fp{font-family:var(--serif);font-size:17px;font-weight:600;white-space:nowrap}
 .empty-bag{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center}
 .empty-bag>svg{color:var(--gold)}
 .empty-bag .t{margin-top:16px;font-family:var(--serif);font-size:24px}
@@ -403,6 +416,7 @@ var drawerOpen = false;
 var detailCode = null;
 var sent = null;
 var copied = false;
+var frete = { cep:"", opcoes:null, escolhida:null, erro:"", carregando:false, quantidade:0 };
 function cartLines(){ var out=[]; PRODUCTS.forEach(function(p){ if (cart[p.code]>0) out.push({product:p,qty:cart[p.code]}); }); return out; }
 function cartCount(){ return cartLines().reduce(function(s,l){return s+l.qty;},0); }
 function subtotal(){ return cartLines().reduce(function(s,l){return s+PRICE*l.qty;},0); }
@@ -566,6 +580,7 @@ function addToCart(p,qty,sourceEl){
 }
 function setQty(code,qty){
   if (qty<=0) delete cart[code]; else cart[code]=qty;
+  if (frete.opcoes && cartCount()!==frete.quantidade){ frete.opcoes=null; frete.escolhida=null; frete.erro="A sacola mudou: calcule o frete de novo para esse CEP."; }
   renderGrid(); renderBag(); renderCartBar();
   if (drawerOpen) renderDrawer();
 }
@@ -636,12 +651,19 @@ function finalizeOnWhatsApp(){
   var itemLines=lines.map(function(l){
     return "• "+l.qty+"× Fine "+l.product.code+" "+l.product.name+" ("+l.product.brand+") — "+brl(PRICE*l.qty);
   }).join("\n");
+  var fr=freteCents();
+  var tot=sub+fr;
+  var freteLine=frete.escolhida
+    ? "Frete: "+brl(fr)+" ("+((frete.escolhida.transportadora?frete.escolhida.transportadora+" · ":"")+frete.escolhida.servico).trim()+(prazoTxt(frete.escolhida)?", "+prazoTxt(frete.escolhida):"")+") para o CEP "+frete.cep
+    : "Frete: a combinar";
   var message=[
     "Olá! Quero fazer um pedido na Éden For Life 💚","",itemLines,"",
-    "Subtotal: "+brl(sub),
-    "No Pix: "+brl(sub),
-    "No cartão: 2x de "+brl(Math.ceil(sub/2))+" sem juros","",
-    "Podemos combinar por aqui o pagamento (Pix ou cartão) e a entrega?"
+    "Produtos: "+brl(sub),
+    freteLine,
+    "Total: "+brl(tot),
+    "No Pix: "+brl(tot),
+    "No cartão: 2x de "+brl(Math.ceil(tot/2))+" sem juros","",
+    "Podemos combinar por aqui o pagamento (Pix ou cartão)"+(frete.escolhida?"?":" e a entrega?")
   ].join("\n");
   try{
     if (navigator.clipboard&&navigator.clipboard.writeText){
@@ -653,6 +675,55 @@ function finalizeOnWhatsApp(){
   copied=false;
   cart={}; lastAdded=null;
   renderGrid(); renderBag(); renderDrawer();
+}
+
+function freteCents(){ return frete.escolhida ? Math.round(frete.escolhida.preco*100) : 0; }
+function prazoTxt(o){
+  if (o.prazoMin && o.prazoMax && o.prazoMin!==o.prazoMax) return o.prazoMin+" a "+o.prazoMax+" dias úteis";
+  var d=o.prazoDias||o.prazoMax||o.prazoMin;
+  return d ? (d===1?"1 dia útil":d+" dias úteis") : "";
+}
+function freteHtml(){
+  var h='<div class="frete-box"><p class="fh">Frete · CEP de entrega</p>'+
+    '<div class="frete-row"><input id="frete-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" value="'+esc(frete.cep)+'" aria-label="CEP de entrega">'+
+    '<button type="button" class="btn" id="frete-calc"'+(frete.carregando?" disabled":"")+'>'+(frete.carregando?"Calculando…":"Calcular")+'</button></div>';
+  if (frete.erro) h+='<p class="frete-msg">'+esc(frete.erro)+'</p>';
+  if (frete.opcoes && frete.opcoes.length){
+    h+=frete.opcoes.map(function(o,i){
+      var on=frete.escolhida && frete.escolhida.id===o.id;
+      var nome=((o.transportadora?o.transportadora+" · ":"")+o.servico).trim();
+      return '<label class="frete-opt'+(on?" on":"")+'"><input type="radio" name="frete-opt" data-frete-idx="'+i+'"'+(on?" checked":"")+'>'+
+        '<span class="fn">'+esc(nome)+(prazoTxt(o)?'<br><small>'+esc(prazoTxt(o))+'</small>':"")+'</span>'+
+        '<span class="fp">'+brl(Math.round(o.preco*100))+'</span></label>';
+    }).join("");
+  } else if (!frete.erro && !frete.carregando){
+    h+='<p class="frete-msg">Digite o CEP para ver preço e prazo. Se preferir, finalize sem calcular e combinamos a entrega pelo WhatsApp.</p>';
+  }
+  return h+'</div>';
+}
+function calcularFrete(){
+  var input=document.getElementById("frete-cep");
+  var cep=(input?input.value:frete.cep).replace(/\D/g,"");
+  frete.cep=cep;
+  if (cep.length!==8){ frete.erro="Informe um CEP válido, com 8 dígitos."; frete.opcoes=null; frete.escolhida=null; renderDrawer(); return; }
+  frete.carregando=true; frete.erro=""; renderDrawer();
+  fetch("/api/frete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cepDestino:cep,quantidade:cartCount()})})
+    .then(function(r){ return r.json().catch(function(){ return {}; }); })
+    .then(function(d){
+      frete.carregando=false;
+      if (d && d.opcoes && d.opcoes.length){
+        frete.opcoes=d.opcoes; frete.escolhida=d.opcoes[0]; frete.quantidade=cartCount(); frete.erro="";
+      } else {
+        frete.opcoes=null; frete.escolhida=null;
+        frete.erro=(d && d.erro) || "Não foi possível calcular o frete agora. Finalize e combinamos pelo WhatsApp.";
+      }
+      renderDrawer();
+    })
+    .catch(function(){
+      frete.carregando=false; frete.opcoes=null; frete.escolhida=null;
+      frete.erro="Não foi possível calcular o frete agora. Finalize e combinamos pelo WhatsApp.";
+      renderDrawer();
+    });
 }
 function renderDrawer(){
   var w=document.getElementById("drawer-wrap");
@@ -697,12 +768,16 @@ function renderDrawer(){
         '<p class="amt pop">'+brl(PRICE*l.qty)+'</p></li>';
     }).join("");
     var sub=subtotal();
+    var fr=freteCents();
+    var tot=sub+fr;
     body='<ul class="lines">'+items+'</ul>'+
-      '<div class="drawer-ft">'+
-        '<p class="sub-row"><span class="lbl">Subtotal</span><span class="val pop">'+brl(sub)+'</span></p>'+
-        '<p class="pay-row"><span>No Pix</span><span class="gold">'+brl(sub)+'</span></p>'+
-        '<p class="pay-row"><span>No cartão</span><span>2x de '+brl(Math.ceil(sub/2))+' sem juros</span></p>'+
-        '<p class="note">Sem preencher nada aqui: ao finalizar, você vai direto para o nosso WhatsApp e por lá combinamos o pagamento (Pix ou cartão) e a entrega.</p>'+
+      '<div class="drawer-ft">'+freteHtml()+
+        '<p class="pay-row" style="margin-top:14px"><span>Produtos</span><span>'+brl(sub)+'</span></p>'+
+        '<p class="pay-row"><span>Frete</span><span>'+(frete.escolhida?brl(fr):"a combinar")+'</span></p>'+
+        '<p class="sub-row"><span class="lbl">Total</span><span class="val pop">'+brl(tot)+'</span></p>'+
+        '<p class="pay-row"><span>No Pix</span><span class="gold">'+brl(tot)+'</span></p>'+
+        '<p class="pay-row"><span>No cartão</span><span>2x de '+brl(Math.ceil(tot/2))+' sem juros</span></p>'+
+        '<p class="note">Ao finalizar, você vai direto para o nosso WhatsApp com o pedido pronto e por lá combinamos o pagamento (Pix ou cartão).</p>'+
         '<button type="button" class="wa-btn btn" id="finalize">'+ICONS.msg+'Finalizar no WhatsApp</button>'+
         '<button type="button" class="cont-btn" id="cont-shopping">Continuar comprando</button>'+
         '<p class="ft-pay">Aceitamos cartão e Pix · em até 2x sem juros</p>'+
@@ -728,6 +803,16 @@ function renderDrawer(){
   });
   var fin=document.getElementById("finalize");
   if (fin) fin.addEventListener("click",finalizeOnWhatsApp);
+  var fcalc=document.getElementById("frete-calc");
+  if (fcalc) fcalc.addEventListener("click",calcularFrete);
+  var fcep=document.getElementById("frete-cep");
+  if (fcep){
+    fcep.addEventListener("input",function(){ frete.cep=fcep.value; });
+    fcep.addEventListener("keydown",function(e){ if (e.key==="Enter"){ e.preventDefault(); calcularFrete(); } });
+  }
+  w.querySelectorAll("[data-frete-idx]").forEach(function(r){
+    r.addEventListener("change",function(){ frete.escolhida=frete.opcoes[Number(r.getAttribute("data-frete-idx"))]; renderDrawer(); });
+  });
   var copy=document.getElementById("copy-msg");
   if (copy) copy.addEventListener("click",function(){
     function done(ok){ copied=ok; renderDrawer(); }
