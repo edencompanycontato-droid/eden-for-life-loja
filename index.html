@@ -321,6 +321,36 @@ footer .footer-intro .lead{margin-left:auto;margin-right:auto}
 @keyframes heroSlide{0%{opacity:0}6%{opacity:1}46%{opacity:1}54%{opacity:0}100%{opacity:0}}
 @keyframes heroZoom{0%{transform:scale(1)}50%{transform:scale(1.09)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.hero .slide{animation:none}.hero .slide.s1{opacity:1}.hero .slide img{animation:none}}
+
+/* Quiz de fragrância */
+.quiz-sec{padding:34px 18px 6px;background:#fff}
+.quiz-card{max-width:760px;margin:0 auto;border:1px solid var(--gold-bright);border-radius:22px;padding:28px 22px;background:linear-gradient(160deg,#fdfcf7,#f7f2e7);box-shadow:0 14px 34px rgba(107,76,16,.10);text-align:center}
+.quiz-card .qk{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.quiz-card h2{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--text);margin:8px 0 6px}
+.quiz-card .qd{color:var(--dim);font-size:15px;margin:0 auto 18px;max-width:520px}
+.quiz-step{animation:quizIn .45s ease both}
+@keyframes quizIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.quiz-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.quiz-opt{border:1px solid var(--gold);background:#fff;color:var(--text);border-radius:999px;padding:13px 22px;font-size:15px;cursor:pointer;transition:.2s}
+.quiz-opt:hover,.quiz-opt:active{background:var(--emerald-deep);color:#fff;border-color:var(--emerald-deep)}
+.quiz-search{width:100%;max-width:480px;margin:0 auto 14px;display:block;border:1px solid var(--border);border-radius:999px;padding:14px 20px;font-size:16px;background:#fff;color:var(--text)}
+.quiz-sugs{display:flex;flex-direction:column;gap:8px;max-width:480px;margin:0 auto}
+.quiz-sug{text-align:left;border:1px solid var(--border);background:#fff;border-radius:14px;padding:12px 16px;font-size:15px;cursor:pointer;color:var(--text)}
+.quiz-sug small{color:var(--dim)}
+.quiz-prog{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.quiz-prog span{width:34px;height:3px;border-radius:3px;background:var(--border)}
+.quiz-prog span.on{background:var(--gold-bright)}
+.quiz-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:18px;text-align:left}
+.quiz-pick{border:1px solid var(--border);border-radius:18px;background:#fff;overflow:hidden}
+.quiz-pick img{width:100%;height:190px;object-fit:cover;display:block}
+.quiz-pick .qi{padding:14px}
+.quiz-pick .qc{font-size:11px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.quiz-pick h3{font-family:var(--serif);font-size:21px;margin:4px 0 2px;color:var(--text)}
+.quiz-pick .qf{color:var(--dim);font-size:13px;margin:0 0 8px}
+.quiz-pick .qp{font-weight:600;color:var(--text);margin:0 0 10px}
+.quiz-pick button{width:100%}
+.quiz-again{margin-top:16px;background:none;border:none;color:var(--gold);font-size:15px;cursor:pointer;text-decoration:underline}
+.quiz-match{display:inline-block;background:var(--emerald-deep);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -363,6 +393,10 @@ footer .footer-intro .lead{margin-left:auto;margin-right:auto}
   </section>
   <section class="benefits soft-bg">
     <div class="benefits-in" id="benefits"></div>
+  </section>
+
+  <section class="quiz-sec" aria-label="Quiz para descobrir seu perfume">
+    <div class="quiz-card" id="quiz-card"></div>
   </section>
   <section id="catalogo" class="fem">
     <div class="wrap">
@@ -954,6 +988,126 @@ document.addEventListener("keydown",function(e){
 renderGrid();
 renderBag();
 renderCartBar();
+
+/* ===== Quiz: descubra seu perfume ===== */
+var QUIZ_NACIONAIS={
+ feminino:[
+  {nome:"Floratta Red",marca:"O Boticário",codigos:["F36","F64","F44"]},
+  {nome:"Luna",marca:"Natura",codigos:["F42","F69","F50"]},
+  {nome:"Lily",marca:"O Boticário",codigos:["F35","F54","F56"]},
+  {nome:"Egeo Dolce",marca:"O Boticário",codigos:["F82","F53","F63"]},
+  {nome:"Far Away",marca:"Avon",codigos:["F49","F63","F74"]},
+  {nome:"Kriska",marca:"Natura",codigos:["F36","F44","F53"]},
+  {nome:"Coffee Woman",marca:"O Boticário",codigos:["F44","F63","F53"]},
+  {nome:"Essencial Feminino",marca:"Natura",codigos:["F35","F42","F69"]}
+ ],
+ masculino:[
+  {nome:"Malbec",marca:"O Boticário",codigos:["M76","M58","M09"]},
+  {nome:"Kaiak",marca:"Natura",codigos:["M80","M55","M05"]},
+  {nome:"Essencial Oud",marca:"Natura",codigos:["M71","M52","M77"]},
+  {nome:"Coffee Man",marca:"O Boticário",codigos:["M09","M08","M52"]},
+  {nome:"Quasar",marca:"O Boticário",codigos:["M80","M05","M55"]},
+  {nome:"Biografia",marca:"Natura",codigos:["M84","M51","M58"]},
+  {nome:"Homem",marca:"Natura",codigos:["M84","M51","M03"]}
+ ]};
+var quiz={genero:null,estilo:null,ocasiao:null};
+function quizProg(n){var h='<div class="quiz-prog">';for(var i=1;i<=3;i++)h+='<span class="'+(i<=n?"on":"")+'"></span>';return h+'</div>';}
+function quizRender(html){document.getElementById("quiz-card").innerHTML=html;}
+function quizStart(){
+ quiz={genero:null,estilo:null,ocasiao:null};
+ quizRender('<div class="quiz-step"><p class="qk">Quiz Éden For Life</p><h2>Não sabe qual perfume escolher?</h2>'+
+ '<p class="qd">Conta pra gente qual perfume você já usa e gosta — a gente indica o Linha Fine que combina com você.</p>'+
+ '<div class="quiz-opts"><button type="button" class="quiz-opt" id="quiz-go">Descobrir meu perfume ✨</button></div></div>');
+ document.getElementById("quiz-go").addEventListener("click",quizGenero);
+}
+function quizGenero(){
+ quizRender('<div class="quiz-step">'+quizProg(1)+'<h2>É para quem?</h2><p class="qd">Escolha a coleção.</p>'+
+ '<div class="quiz-opts"><button type="button" class="quiz-opt" data-qg="feminino">Feminino</button>'+
+ '<button type="button" class="quiz-opt" data-qg="masculino">Masculino</button></div></div>');
+ document.querySelectorAll("[data-qg]").forEach(function(b){b.addEventListener("click",function(){quiz.genero=b.getAttribute("data-qg");quizUsa();});});
+}
+function quizUsa(){
+ var nac=QUIZ_NACIONAIS[quiz.genero];
+ quizRender('<div class="quiz-step">'+quizProg(2)+'<h2>Qual perfume você já usa e gosta?</h2>'+
+ '<p class="qd">Pode ser um nacional que você ama ou um importado que você conhece. Digita o nome ou toca em um dos mais usados:</p>'+
+ '<input class="quiz-search" id="quiz-q" placeholder="Ex.: '+(quiz.genero==="feminino"?"Floratta Red, Luna, Good Girl…":"Malbec, Kaiak, Sauvage…")+'" autocomplete="off">'+
+ '<div class="quiz-sugs" id="quiz-sugs"></div>'+
+ '<div class="quiz-opts" style="margin-top:14px">'+nac.map(function(n,i){return '<button type="button" class="quiz-opt" data-qnac="'+i+'">'+esc(n.nome)+'</button>';}).join("")+'</div>'+
+ '<button type="button" class="quiz-again" id="quiz-naosei">Não uso nenhum / não sei</button></div>');
+ var input=document.getElementById("quiz-q"),sugs=document.getElementById("quiz-sugs");
+ input.addEventListener("input",function(){
+   var q=input.value.trim().toLowerCase(); if(q.length<2){sugs.innerHTML="";return;}
+   var achados=[];
+   nac.forEach(function(n,i){if((n.nome+" "+n.marca).toLowerCase().indexOf(q)>-1)achados.push({label:n.nome+" · "+n.marca,sub:"mesma família olfativa",nac:i});});
+   PRODUCTS.filter(function(p){return p.category===quiz.genero&&(p.name+" "+p.brand).toLowerCase().indexOf(q)>-1;})
+     .forEach(function(p){achados.push({label:p.name+" · "+p.brand,sub:"temos a referência Fine "+p.code,code:p.code});});
+   sugs.innerHTML=achados.slice(0,6).map(function(a,i){return '<button type="button" class="quiz-sug" data-qsug="'+i+'">'+esc(a.label)+'<br><small>'+esc(a.sub)+'</small></button>';}).join("")||
+     '<p class="qd">Não achei esse nome — toca em “não sei” aqui embaixo que eu te ajudo pelo seu estilo.</p>';
+   sugs.querySelectorAll("[data-qsug]").forEach(function(b){b.addEventListener("click",function(){
+     var a=achados[Number(b.getAttribute("data-qsug"))];
+     if(a.code) quizResultado([a.code],"Você já gosta de "+a.label.split(" · ")[0]+" — esse é o nosso Linha Fine inspirado nele, com mais dois da mesma vibe:");
+     else quizResultado(nac[a.nac].codigos,"Quem ama "+nac[a.nac].nome+" costuma se apaixonar por esses Linha Fine da mesma família:");
+   });});
+ });
+ document.querySelectorAll("[data-qnac]").forEach(function(b){b.addEventListener("click",function(){
+   var n=nac[Number(b.getAttribute("data-qnac"))];
+   quizResultado(n.codigos,"Quem ama "+n.nome+" costuma se apaixonar por esses Linha Fine da mesma família:");
+ });});
+ document.getElementById("quiz-naosei").addEventListener("click",quizEstilo);
+}
+function quizEstilo(){
+ quizRender('<div class="quiz-step">'+quizProg(3)+'<h2>Qual estilo combina com você?</h2><p class="qd">Pensa no cheiro que você quer deixar por onde passa.</p>'+
+ '<div class="quiz-opts">'+
+ '<button type="button" class="quiz-opt" data-qe="doce">Doce e marcante 🍯</button>'+
+ '<button type="button" class="quiz-opt" data-qe="floral">Floral e elegante 🌸</button>'+
+ '<button type="button" class="quiz-opt" data-qe="fresco">Fresco e leve 🍃</button>'+
+ '<button type="button" class="quiz-opt" data-qe="intenso">Intenso e poderoso 🔥</button>'+
+ '</div></div>');
+ document.querySelectorAll("[data-qe]").forEach(function(b){b.addEventListener("click",function(){quiz.estilo=b.getAttribute("data-qe");quizOcasiao();});});
+}
+function quizOcasiao(){
+ quizRender('<div class="quiz-step">'+quizProg(3)+'<h2>Pra usar mais quando?</h2><p class="qd">Última perguntinha!</p>'+
+ '<div class="quiz-opts">'+
+ '<button type="button" class="quiz-opt" data-qo="dia">Dia a dia / trabalho</button>'+
+ '<button type="button" class="quiz-opt" data-qo="noite">Noite / festa</button>'+
+ '<button type="button" class="quiz-opt" data-qo="encontro">Encontro / ocasião especial</button>'+
+ '</div></div>');
+ document.querySelectorAll("[data-qo]").forEach(function(b){b.addEventListener("click",function(){quiz.ocasiao=b.getAttribute("data-qo");quizPorEstilo();});});
+}
+function quizPorEstilo(){
+ var chaves={doce:["oriental","âmbar","ambar","baunilha","gourmand","frutal"],floral:["floral","chipre"],fresco:["fresco","aquático","aquatico","cítrico","citrico","aromático","aromatico"],intenso:["amadeirado","couro","oriental","especiado"]}[quiz.estilo]||[];
+ var ocas={dia:["dia a dia","trabalho","leve"],noite:["noite","festa","marcante"],encontro:["encontro","especial","sensual","elegante"]}[quiz.ocasiao]||[];
+ var pontuados=PRODUCTS.filter(function(p){return p.category===quiz.genero;}).map(function(p){
+   var info=INFO[p.code]||{};var texto=(p.family+" "+(info.descricao||"")+" "+(info.idealPara||"")).toLowerCase();var pts=0;
+   chaves.forEach(function(c){if(texto.indexOf(c)>-1)pts+=2;});
+   ocas.forEach(function(c){if(texto.indexOf(c)>-1)pts+=1;});
+   return {p:p,pts:pts};
+ }).sort(function(a,b){return b.pts-a.pts;});
+ var codigos=pontuados.slice(0,3).map(function(x){return x.p.code;});
+ quizResultado(codigos,"Pelo seu estilo, esses Linha Fine foram feitos pra você:");
+}
+function quizResultado(codigos,mensagem){
+ var picks=codigos.map(byCode).filter(Boolean);
+ if(picks.length<3){
+   var extra=PRODUCTS.filter(function(p){return p.category===quiz.genero&&codigos.indexOf(p.code)===-1&&picks.length&&p.family===picks[0].family;});
+   extra.forEach(function(p){if(picks.length<3)picks.push(p);});
+ }
+ quizRender('<div class="quiz-step"><p class="qk">Seu resultado</p><h2>Combina com você 💚</h2><p class="qd">'+esc(mensagem)+'</p>'+
+ '<div class="quiz-res">'+picks.map(function(p,i){
+   return '<article class="quiz-pick"><img src="'+imgOf(p)+'" alt="Linha Fine '+p.code+'">'+
+   '<div class="qi">'+(i===0?'<span class="quiz-match">Melhor combinação</span>':"")+
+   '<p class="qc">Fine '+p.code+' · 50ml</p><h3>'+esc(p.name)+'</h3>'+
+   '<p class="qf">Referência olfativa '+esc(p.brand)+' · '+esc(p.family)+'</p>'+
+   '<p class="qp">'+brl(PRICE)+' no Pix · 2x de '+brl(Math.ceil(PRICE/2))+' sem juros</p>'+
+   '<button type="button" class="add-btn btn" data-qadd="'+p.code+'">Adicionar à sacola</button></div></article>';
+ }).join("")+'</div>'+
+ '<button type="button" class="quiz-again" id="quiz-refazer">Refazer o quiz</button></div>');
+ document.querySelectorAll("[data-qadd]").forEach(function(b){b.addEventListener("click",function(){addToCart(byCode(b.getAttribute("data-qadd")),1,b);openDrawer();});});
+ document.getElementById("quiz-refazer").addEventListener("click",quizStart);
+ document.getElementById("quiz-card").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+}
+quizStart();
+
 (function(){ var pg=new URLSearchParams(location.search).get("pagamento"); if(!pg) return;
   history.replaceState(null,"",location.pathname);
   if(pg==="sucesso"){ cart={}; sent={titulo:"Pagamento aprovado! 💚",mensagem:"Recebemos seu pedido na Éden For Life. Vamos preparar seu perfume com todo o cuidado. Se precisar de qualquer coisa, toque no botão verde de suporte."}; }
