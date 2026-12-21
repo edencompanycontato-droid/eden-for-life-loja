@@ -587,6 +587,13 @@ function addToCart(p,qty,sourceEl){
   lastAddedTimer=setTimeout(function(){ lastAdded=null; renderCartBar(); },4000);
   flyToBag(p,sourceEl);
   renderGrid(); renderBag(); renderCartBar();
+(function(){ var pg=new URLSearchParams(location.search).get("pagamento"); if(!pg) return;
+  history.replaceState(null,"",location.pathname);
+  if(pg==="sucesso"){ cart={}; sent={titulo:"Pagamento aprovado! 💚",mensagem:"Recebemos seu pedido na Éden For Life. Vamos preparar seu perfume com todo o cuidado. Se precisar de qualquer coisa, toque no botão verde de suporte."}; }
+  else if(pg==="pendente"){ sent={titulo:"Pagamento em análise",mensagem:"O Mercado Pago está confirmando seu pagamento. Assim que aprovar, preparamos seu pedido. Qualquer dúvida, fale com o suporte no botão verde."}; }
+  else { sent={titulo:"Pagamento não concluído",mensagem:"Não se preocupe: nada foi cobrado. Sua sacola continua guardada para você tentar de novo quando quiser."}; }
+  drawerOpen=true; renderGrid(); renderBag(); renderCartBar(); renderDrawer(); lockScroll();
+})();
   if (drawerOpen) renderDrawer();
 }
 function setQty(code,qty){
@@ -657,9 +664,33 @@ function closeDrawer(){
   w.hidden=true; w.innerHTML="";
   renderCartBar(); lockScroll();
 }
+var pagando=false;
 function finalizePurchase(){
-  sent={total:subtotal()+freteCents()};
-  renderDrawer();
+  if (pagando) return;
+  if (!frete.escolhida){
+    frete.erro="Escolha como quer receber: calcule o frete pelo CEP ou toque em retirada / Uber Flash.";
+    renderDrawer();
+    var fb=document.querySelector(".frete-box"); if(fb) fb.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  pagando=true;
+  var fin=document.getElementById("finalize");
+  if(fin){ fin.disabled=true; fin.textContent="Abrindo pagamento seguro…"; }
+  var itens=cartLines().map(function(l){ return {codigo:l.product.code,nome:l.product.name,quantidade:l.qty}; });
+  var ctrl=new AbortController(); var timer=setTimeout(function(){ctrl.abort();},20000);
+  fetch("/api/pagamento",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+    body:JSON.stringify({itens:itens,frete:{tipo:frete.escolhida.id==="retirada"?"retirada":"entrega",servico:frete.escolhida.servico||"",preco:frete.escolhida.preco||0,cep:frete.cep||""}})})
+  .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+  .then(function(x){
+    clearTimeout(timer);
+    if(x.ok && x.d && x.d.url){ window.location.href=x.d.url; return; }
+    throw new Error((x.d && x.d.erro) || "Não foi possível abrir o pagamento agora.");
+  })
+  .catch(function(e){
+    clearTimeout(timer); pagando=false;
+    frete.erro=(e && e.name==="AbortError") ? "Demorou demais para abrir o pagamento. Tente de novo." : (e.message||"Não foi possível abrir o pagamento agora. Tente de novo.");
+    renderDrawer();
+  });
 }
 
 function freteCents(){ return frete.escolhida ? Math.round(frete.escolhida.preco*100) : 0; }
@@ -742,8 +773,8 @@ function renderDrawer(){
   if (sent){
     body='<div class="sent">'+
       '<span class="ok pop">'+ICONS.checkLg+'</span>'+
-      '<h3>Pagamento online chegando</h3>'+
-      '<p class="d">Estamos preparando a finalização da compra aqui na loja, com <strong style="color:var(--text)">Pix e cartão em até 2x sem juros</strong>. Sua sacola continua guardada, com total de <strong style="color:var(--text)">'+brl(sent.total)+'</strong>'+(frete.escolhida?(frete.escolhida.id==='retirada'?', com retirada ou Uber Flash combinados pelo suporte':' já com o frete escolhido'):'')+'.</p>'+
+      '<h3>'+(sent.titulo||"Obrigada!")+'</h3>'+
+      '<p class="d">'+(sent.mensagem||"")+'</p>'+
       '<p class="pay2">Aceitamos cartão e Pix · em até 2x sem juros</p>'+
       '<div class="checkout-note"><strong>Precisa de ajuda?</strong>Toque no botão verde de suporte no canto da tela para falar com a Éden For Life.</div>'+
       '<button type="button" class="wa-btn btn" id="back-bag">Voltar para a sacola</button>'+
